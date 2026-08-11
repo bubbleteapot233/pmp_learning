@@ -1,14 +1,16 @@
 ---
 name: pmp-learning
-description: PMP 备考每日学习教练。读取进度文件和学习计划，生成个性化每日内容（知识要点、案例、练习题），通过飞书推送，并更新进度。支持自适应节奏：完成则推新内容，未完成则补课。适用于 PMP（项目管理专业人士）认证备考全流程。
-version: 1.0.0
+description: PMP 备考每日学习教练。读取进度文件和学习计划，生成个性化每日内容（知识要点、案例、练习题），通过飞书或其他 IM 推送，并更新进度。支持自适应节奏：完成则推新内容，未完成则补课。适用于 PMP（项目管理专业人士）认证备考全流程。兼容任意 AI Agent 平台。
+version: 2.0.0
 ---
 
 # PMP 备考每日学习教练
 
+> 本 Skill 是一份结构化的 AI Agent 指令文档，适用于任何具备文件读写和消息发送能力的 AI 助手，包括但不限于：QoderWork、飞书 Aily、Coze、Dify、ChatGPT（with GPTs/Actions）、Claude、Cursor 等。
+
 ## 适用场景
 
-- **定时推送（推荐）**：通过 QoderWork 定时任务（Cron），每天固定时间触发，自动推送当日学习内容到飞书。
+- **定时推送（推荐）**：通过 AI 平台的定时任务/调度功能，每天固定时间触发，自动推送当日学习内容。
 - **手动触发**：用户说"推送今天的学习内容"、"今天的 PMP 任务"、"PMP Day N"、"今日备考"等。
 - **完成反馈**：用户说"今天学完了"、"Day X 完成"、"做错了 3 题"、"今天没学"等。
 
@@ -22,21 +24,28 @@ version: 1.0.0
 
 2. **进度文件** — JSON 格式，记录学习进展。详见 `references/progress-schema.md`。
    - 典型文件：`pmp_progress.json`
+   - 如果不存在，使用 `templates/progress-init-template.json` 初始化。
 
-### 推送通道（可选）
+### 消息推送通道（可选，至少选一种）
 
-- **飞书 IM**（推荐）：通过 `lark-cli im +messages-send` 发送 Markdown 消息
-- **备选**：保存为本地文件（HTML/Markdown），通过 QoderWork 呈现给用户
+| 通道 | 方式 | 适用平台 |
+|------|------|---------|
+| **飞书 IM**（推荐） | `lark-cli im +messages-send` | 有 lark-cli 的平台（QoderWork、飞书 Aily 等） |
+| **飞书 Webhook** | POST 到飞书机器人 Webhook URL | 任何能发 HTTP 请求的平台 |
+| **飞书 API** | 调用飞书 Open API `/im/v1/messages` | 有 API 调用能力的平台 |
+| **钉钉 / 企微** | 各自的 Webhook 或 API | 对应 IM 平台 |
+| **直接输出** | AI 直接在对话中输出 Markdown | 任何 AI 平台（兜底方案） |
+| **本地文件** | 保存为 HTML/Markdown 文件 | 任何有文件写入能力的平台 |
 
 ## 核心工作流
 
 ### Step 1: 定位文件
 
-在用户工作区（workspace 或 Cron `contextDirs`）中查找：
-- 学习计划文件（`*Study_Plan*` 或 `*study_plan*`）
-- 进度文件（`*progress*.json`）
+在用户指定的目录或上下文中查找：
+- 学习计划文件（匹配 `*Study_Plan*` 或 `*study_plan*`）
+- 进度文件（匹配 `*progress*.json`）
 
-如果找不到进度文件，使用 `templates/progress-init-template.json` 初始化。
+如果找不到进度文件，使用 `templates/progress-init-template.json` 初始化一份新的。
 
 ### Step 2: 读取进度
 
@@ -98,15 +107,17 @@ ELIF last_day.status == "skipped":
 - **Mindset 10条**：PMI解题核心思维（理变析面主·仆自费不担）
 - **必背公式**：EVM全系列、PERT三点估算、沟通渠道n(n-1)/2、EMV期望值、NPV/ROI
 
-**输出格式**：Markdown（飞书推送）或 HTML（本地保存）
+**输出格式**：Markdown（消息推送或对话输出）或 HTML（本地保存）
 
 文件命名：`Day{NN}_{YYYY-MM-DD}.{md|html}`
 
 ### Step 6: 推送给用户
 
-**首选：飞书推送**
+根据当前平台能力，选择最合适的推送方式：
 
-由于消息内容较长（通常3000-8000字符），使用 Python 脚本避免 shell 转义问题：
+#### 方式 A：lark-cli 飞书推送（推荐）
+
+适用于安装了 `lark-cli` 的平台。由于消息内容较长（通常3000-8000字符），建议用 Python 脚本避免 shell 转义问题：
 
 ```python
 import subprocess
@@ -124,14 +135,44 @@ subprocess.run([
 ], capture_output=True, text=True, encoding="utf-8")
 ```
 
-**注意事项**：
+**注意**：
 - 内容较长时拆分为2-3条消息（如：主内容 + 答案解析）
 - 消息间间隔3秒，避免频率限制
 - 添加 `--idempotency-key` 防止重复发送
 
-**备选：本地文件**
+#### 方式 B：飞书 Webhook 推送
 
-保存为 `Day{NN}_{YYYY-MM-DD}.html`，使用 `present_files` 呈现给用户。
+适用于任何能发送 HTTP 请求的平台（飞书 Aily、Coze、Dify 等）：
+
+```python
+import requests
+import json
+
+WEBHOOK_URL = os.environ.get("FEISHU_WEBHOOK_URL", "<your-webhook-url>")
+
+payload = {
+    "msg_type": "interactive",
+    "card": {
+        "header": {
+            "title": {"tag": "plain_text", "content": "PMP Day NN | 日期"},
+            "template": "blue"
+        },
+        "elements": [
+            {"tag": "div", "text": {"tag": "lark_md", "content": "Markdown 内容..."}}
+        ]
+    }
+}
+
+requests.post(WEBHOOK_URL, json=payload)
+```
+
+#### 方式 C：直接对话输出
+
+适用于 ChatGPT、Claude、Gemini 等对话式 AI —— 直接在对话窗口中输出 Markdown 格式的学习内容。无需额外配置。
+
+#### 方式 D：保存为本地文件
+
+适用于有文件写入能力的平台。保存为 `Day{NN}_{YYYY-MM-DD}.html` 或 `.md`，提示用户查看。
 
 ### Step 7: 更新进度
 
@@ -160,7 +201,7 @@ subprocess.run([
 }
 ```
 
-**重要**：推送后默认标记为 `"completed"`（因为推送即代表当日学习任务已送达）。如果用户后续反馈未完成，再更新状态。
+**重要**：推送后默认标记为 `"completed"`（推送即代表当日学习任务已送达）。如果用户后续反馈未完成，再更新状态。
 
 ### Step 8: 处理用户反馈
 
@@ -206,22 +247,34 @@ subprocess.run([
 9. **不** — 不镀金（不做超出范围的工作）
 10. **担** — PM担责（先分析先尝试再上报）
 
-## Cron 定时推送集成
+## 定时推送集成
 
-**推荐配置**：
+本 Skill 可通过多种平台实现定时推送：
 
-```json
-{
-  "name": "PMP每日学习推送",
-  "schedule": { "kind": "cron", "expr": "0 7 * * *", "tz": "Asia/Shanghai" },
-  "payload": {
-    "kind": "agentTurn",
-    "message": "你是一个PMP备考教练。请执行每日学习任务推送：\n1. 读取进度文件 pmp_progress.json\n2. 读取学习计划 PMP_Study_Plan.html\n3. 根据进度确定今天的学习主题，生成知识要点、案例和10道练习题\n4. 通过飞书发送给用户（使用 lark-cli im +messages-send）\n5. 更新进度文件",
-    "contextDirs": ["<你的学习计划所在目录>"]
-  },
-  "missedRunPolicy": "run_latest"
-}
+### 通用 Prompt（适配任何 AI 平台）
+
+无论使用哪个 AI 平台，核心 Prompt 相同：
+
 ```
+你是一个PMP备考教练。请执行每日学习任务推送：
+1. 读取进度文件 pmp_progress.json，获取当前学习进度
+2. 读取学习计划 PMP_Study_Plan.html，根据进度确定今天的学习主题
+3. 生成学习内容：知识要点详解、实际项目案例、10-15道练习题（含答案和解析）
+4. 通过可用的消息通道发送给用户（飞书/钉钉/直接输出/保存文件）
+5. 更新进度文件 pmp_progress.json
+```
+
+### 各平台配置参考
+
+| 平台 | 定时方式 | 推送方式 | 备注 |
+|------|---------|---------|------|
+| **QoderWork** | Cron 定时任务 | lark-cli 飞书推送 | 原生支持文件读写+飞书 |
+| **飞书 Aily** | Aily 定时触发器 | 飞书消息卡片 | 使用飞书 Webhook 或 API |
+| **Coze** | 定时触发工作流 | 飞书/钉钉 Webhook | 配置 HTTP 请求节点 |
+| **Dify** | 定时 Workflow | HTTP 请求节点 | 配置飞书 Webhook |
+| **ChatGPT** | 手动触发 | 对话输出 | GPTs 可配 Actions 调 API |
+| **Claude** | 手动触发 | 对话输出 | 上传文件作为 Context |
+| **Cursor** | 手动/Agent | 终端脚本 | 通过终端执行 Python |
 
 ## 硬规则
 
@@ -232,6 +285,7 @@ subprocess.run([
 5. **UTF-8 编码** — 所有文件和消息强制使用 UTF-8
 6. **考试日检查** — 如果当前日期已超过考试日期，发送祝福而非新内容
 7. **飞书消息防重** — 使用 `--idempotency-key` 或消息间加延时
+8. **敏感信息隔离** — 不在 Skill 文件中硬编码任何用户 ID、Token、API Key 或个人路径
 
 ## 文件清单
 
