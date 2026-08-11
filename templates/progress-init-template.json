@@ -1,0 +1,20 @@
+{
+  "start_date": "",
+  "exam_date": "",
+  "current_day": 1,
+  "current_week": 1,
+  "last_study_date": "",
+  "progress": {
+    "phase": 1,
+    "completed_topics": [],
+    "partial_topics": [],
+    "next_topics": [],
+    "total_questions_done": 0,
+    "correct_rate": null,
+    "weak_areas": [],
+    "notes": ""
+  },
+  "daily_log": [],
+  "weekly_check": {},
+  "total_questions_done": 0
+}
