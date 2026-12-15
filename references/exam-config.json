@@ -1,0 +1,92 @@
+{
+  "config_version": 1,
+  "verified_date": "2026-12-15",
+  "exam": "PMP",
+  "eco": {
+    "version": "2026",
+    "effective_date": "2026-07",
+    "effective_label": "2026年7月",
+    "source_title_zh": "项目管理专业人士(PMP)®考试内容大纲 – 2026年",
+    "source_title_en": "Project Management Professional (PMP)® Examination Content Outline – July 2026",
+    "copyright": "© 2025 Project Management Institute, Inc.",
+    "source_urls": [
+      "https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/new-pmp-examination-content-outline-2026.pdf",
+      "https://www.pmi.org/-/media/pmi/documents/public/pdf/certifications/new-pmp-examination-content-outline-2026.pdf?rev=9431f3adb95e430ab792c68fb4cfd223&la=zh-cn",
+      "https://www.pmi.org/certifications/project-management-pmp/new-exam"
+    ]
+  },
+  "textbook": {
+    "title": "PMBOK® 指南（第八版）",
+    "edition": 8,
+    "copyright": "© 2025 PMI",
+    "note": "ECO 依据工作任务分析（JTA）编制，与教材版本不是一一对应关系，两者分别记录版本。"
+  },
+  "domains": [
+    {
+      "key": "people",
+      "name_zh": "人员",
+      "name_en": "People",
+      "weight_percent": 33,
+      "task_count": 8
+    },
+    {
+      "key": "process",
+      "name_zh": "过程",
+      "name_en": "Process",
+      "weight_percent": 41,
+      "task_count": 10
+    },
+    {
+      "key": "business_environment",
+      "name_zh": "业务环境",
+      "name_en": "Business Environment",
+      "weight_percent": 26,
+      "task_count": 8
+    }
+  ],
+  "total_tasks": 26,
+  "method_mix": {
+    "predictive_percent": 40,
+    "adaptive_agile_hybrid_percent": 60
+  },
+  "exam_format": {
+    "total_questions": 180,
+    "scored_questions": 170,
+    "pretest_questions": 10,
+    "duration_minutes": 240,
+    "breaks": {
+      "count": 2,
+      "minutes_each": 10,
+      "placement": "第1次在案例研究部分之后，第2次在独立试题部分大约中间位置"
+    },
+    "question_types": [
+      "单项选择",
+      "多项选择",
+      "案例或场景题（新增）",
+      "基于图形的问题（新增）",
+      "增强匹配（仅 CBT）",
+      "点选题（仅 CBT）",
+      "匹配题（仅 CBT）",
+      "下拉列表题（仅 CBT）"
+    ],
+    "delivery_modes": ["CBT", "PBT", "OPT"],
+    "china_mainland_mode": "PBT（由 ATA 考试服务机构提供）",
+    "retake_rule": "1年资格有效期内最多3次；3次均未通过需等待1年后重新申请"
+  },
+  "passing": {
+    "official_passing_score_published": false,
+    "third_party_estimate_percent": 65,
+    "note": "PMI 不公布及格分数；第三方普遍估计约65%，不是官方口径。禁止对用户承诺通过率或保过。"
+  },
+  "eligibility": {
+    "experience_window_years": 10,
+    "paths": [
+      "高中或中等教育学历 + 60个月项目领导经验",
+      "大专、高级证书或高级技术/职业课程学历 + 48个月项目领导经验",
+      "学士或更高学位 + 36个月项目领导经验",
+      "PMI GAC 认证课程授予的学士或研究生学位 + 24个月项目领导经验"
+    ],
+    "business_training_hours": 35,
+    "business_training_note": "培训内容需与 ECO 主题一致；有效 CAPM 持证人可直接获得35学时学分"
+  }
+}

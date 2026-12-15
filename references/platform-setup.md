@@ -53,14 +53,14 @@ New-Item -ItemType Directory -Force "$HOME\.qoder\skills" | Out-Null
 Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 ```
 
-安装完成后的目录应包含 `SKILL.md`、`README.md`、`references/`、`templates/`。
+安装完成后的目录应包含 `SKILL.md`、`README.md`、`references/`、`templates/`、`scripts/`。
 
 ### 2. 开始使用
 
 1. 用 Qoder 打开你的**学习目录**作为工作区；没有学习目录就新建一个空文件夹并打开。
-2. 在对话里输入 `/pmp-learning` 调用技能，或直接说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13"。
+2. 在对话里输入 `/pmp-learning` 调用技能，或直接说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 <YYYY-MM-DD>"；考试日期还没定就说"考试日期还没定"。
 3. AI 会在工作区自动创建 `pmp_progress.json` 和 `PMP_Study_Plan.md`，并在对话里输出 Day 1 内容。
-4. 以后每天说"今日 PMP"；学完回复"学完了""今天没学""做错了 N 题"。
+4. 以后每天说"今日 PMP"；学完回复"学完了"或"做了 A 题错 N 题，薄弱点在 XX"，没学回复"今天没学"。
 
 如果对话没有触发技能，重启会话或重新打开工作区后再试，也可以直接输入 `/pmp-learning`。
 
@@ -76,14 +76,14 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 
 1. 把整个 `pmp_learning` 文件夹复制到工作区（名称任意，例如 `pmp-learning/`）。
 2. 打开**学习目录**（Skill 文件夹的上一级目录）。
-3. 在对话里说：`请先阅读 pmp-learning/SKILL.md，然后带我备考 PMP，考试日期是 2027-03-13`。
+3. 在对话里说：`请先阅读 pmp-learning/SKILL.md，然后带我备考 PMP，考试日期是 <YYYY-MM-DD>`（日期未定就不写这句）。
 4. 如果平台支持常驻指令或项目规则，把 `SKILL.md` 设为常驻指令，之后直接说"今日 PMP"即可。
 5. 学习内容在对话里收到；进度文件与学习计划生成在学习目录。
 
 ### 2. 对话式 AI（ChatGPT、Claude、Gemini、Kimi、豆包等）
 
-1. 新建项目或对话，上传以下文件作为项目文件或附件：`SKILL.md`、`references/pmp-knowledge-map.md`、`references/eco-2026.md`、`references/progress-schema.md`、`templates/study-plan-template.md`、`templates/progress-init-template.json`。
-2. 说：`我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13`。
+1. 新建项目或对话，上传以下文件作为项目文件或附件：`SKILL.md`、`references/exam-config.json`、`references/pmp-knowledge-map.md`、`references/eco-2026.md`、`references/progress-schema.md`、`templates/study-plan-template.md`、`templates/progress-init-template.json`。
+2. 说：`我是 AI 新手，帮我开始 PMP 备考，考试日期是 <YYYY-MM-DD>`（考试日期还没定就省略这一句）。
 3. 平台不能直接写本地文件时，AI 会在对话中维护进度；每期结束前对 AI 说"把更新后的 pmp_progress.json 完整输出给我"，复制保存为本地文件 `pmp_progress.json`，下次对话上传或粘贴回来即可继续。
 4. 这类平台没有定时推送，每次说"今日 PMP"触发。
 
@@ -96,7 +96,22 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 3. 输出节点选择平台消息卡片或 HTTP 请求节点（飞书 Webhook）。
 4. 进度文件存放在平台支持的文件存储或数据库中；平台不支持持久化时，把 `pmp_progress.json` 内容放进 Bot 变量或数据库记录里。
 
-## 五、飞书推送配置（可选）
+## 五、IM 推送配置与调用代码（可选）
+
+以下三种方式仅在用户明确要求定时发到 IM 且已完成配置时使用。三种方式共用同一个消息拆分函数：单条消息太长会被平台截断，长内容拆成 2-3 条发送，每条之间间隔 3 秒。
+
+```python
+def split_messages(text: str, max_chars: int) -> list[str]:
+    parts, buf = [], ""
+    for line in text.splitlines(keepends=True):
+        if len(buf) + len(line) > max_chars and buf:
+            parts.append(buf)
+            buf = ""
+        buf += line
+    if buf:
+        parts.append(buf)
+    return parts or [text]
+```
 
 ### 方式 A：lark-cli 私聊推送
 
@@ -123,13 +138,52 @@ setx FEISHU_USER_ID "ou_xxx"
 lark-cli im +messages-send --user-id "$FEISHU_USER_ID" --as bot --markdown "PMP 测试消息"
 ```
 
-不同版本的命令参数可能略有差异，以 `lark-cli im +messages-send --help` 为准。调用代码见 `SKILL.md` 方式 A。
+不同版本的命令参数可能略有差异，以 `lark-cli im +messages-send --help` 为准。AI 发送学习内容时用下面的调用代码：
+
+```python
+import os, subprocess, time
+from datetime import date
+
+def send_lark_cli(markdown_text: str, day_tag: str) -> None:
+    user_id = os.environ["FEISHU_USER_ID"]
+    for i, chunk in enumerate(split_messages(markdown_text, 4000), 1):
+        cmd = [
+            "lark-cli", "im", "+messages-send",
+            "--user-id", user_id, "--as", "bot", "--markdown", chunk,
+            "--idempotency-key", f"pmp-{day_tag}-{i}",
+        ]
+        subprocess.run(cmd, check=True)
+        time.sleep(3)
+```
+
+`--idempotency-key` 用于同一天重复执行时防止重复发送；当前 lark-cli 版本不支持该参数时删掉这一行，并依赖发送前先检查进度文件避免重发。
 
 ### 方式 B：飞书群机器人 Webhook
 
 1. 打开要接收消息的飞书群，进入 设置 → 群机器人 → 添加机器人 → 自定义机器人，复制 Webhook 地址。
 2. 设置环境变量 `FEISHU_WEBHOOK_URL`（方法同方式 A）。
-3. 运行 `SKILL.md` 方式 B 的 Python 脚本发送测试卡片；调用代码见 `SKILL.md` 方式 B。
+3. 运行下面的脚本发送测试卡片，AI 发送学习内容时复用同一个函数：
+
+```python
+import os, time, requests
+
+def send_feishu_card(markdown_text: str) -> None:
+    url = os.environ["FEISHU_WEBHOOK_URL"]
+    for chunk in split_messages(markdown_text, 3500):
+        payload = {
+            "msg_type": "interactive",
+            "card": {
+                "header": {
+                    "title": {"tag": "plain_text", "content": "今日 PMP 学习内容"},
+                    "template": "blue",
+                },
+                "elements": [{"tag": "markdown", "content": chunk}],
+            },
+        }
+        resp = requests.post(url, json=payload, timeout=15)
+        resp.raise_for_status()
+        time.sleep(3)
+```
 
 ### 方式 C：钉钉 / 企微群机器人
 
@@ -144,5 +198,6 @@ lark-cli im +messages-send --user-id "$FEISHU_USER_ID" --as bot --markdown "PMP 
 
 1. 说"今日 PMP"或"开始 PMP 备考"，AI 能在对话里给出当天内容。
 2. 学习目录出现 `pmp_progress.json`（以及 `PMP_Study_Plan.md`）。
-3. 每期内容结尾有 3 个反馈选项："学完了""今天没学""做错了 N 题"。
+3. 每期内容结尾有 3 个反馈选项："学完了""今天没学""做了 A 题错 N 题，薄弱点在 XX"。
 4. 只有配置了飞书推送时，才需要再测试一条飞书测试消息能否收到。
+5. 检查 `pmp_progress.json`：推送后当日 `daily_log` 的 `status` 是 `pushed`，`completed_topics` 为空；只有你回复"学完了"之后才出现 `completed`。

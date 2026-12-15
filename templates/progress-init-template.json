@@ -1,4 +1,5 @@
 {
+  "schema_version": 3,
   "start_date": "",
   "exam_date": "",
   "current_day": 1,
@@ -6,12 +7,25 @@
   "last_study_date": "",
   "progress": {
     "phase": 1,
+    "delivered_topics": [],
     "completed_topics": [],
     "partial_topics": [],
+    "pending_confirm": [],
     "next_topics": [],
-    "total_questions_done": 0,
-    "correct_rate": null,
+    "mastery": {},
     "weak_areas": [],
+    "question_stats": {
+      "generated": 0,
+      "answered": 0,
+      "correct": 0,
+      "by_source": {
+        "ai_generated": {"generated": 0, "answered": 0, "correct": 0},
+        "textbook_or_eco": {"generated": 0, "answered": 0, "correct": 0},
+        "user_provided": {"generated": 0, "answered": 0, "correct": 0},
+        "official_sample": {"generated": 0, "answered": 0, "correct": 0}
+      }
+    },
+    "correct_rate": null,
     "notes": ""
   },
   "daily_log": [],

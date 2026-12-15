@@ -34,8 +34,8 @@ PMP（项目管理专业人士）认证备考的每日学习助手。知识库�
 ## 3 步开始（AI 新手版）
 
 1. **加载 Skill**：Qoder 按下方"Qoder 安装步骤"操作；其他平台按"其他平台怎么用"操作。
-2. **说一句话**：对 AI 说 `我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13`。没有学习计划、没有进度文件、没有配置飞书推送都可以；考试日期还没定也可以，直接说"先开始，考试日期还没定"。
-3. **每天继续**：说 `今日 PMP` 获取当天内容；学完后回复 `学完了`、`今天没学` 或 `做错了 N 题`。
+2. **说一句话**：对 AI 说 `我是 AI 新手，帮我开始 PMP 备考，考试日期是 <YYYY-MM-DD>`（例如 2027-03-13）。没有学习计划、没有进度文件、没有配置飞书推送都可以；考试日期还没定也可以，直接说"先开始，考试日期还没定"。
+3. **每天继续**：说 `今日 PMP` 获取当天内容；学完后回复 `学完了`、`今天没学` 或 `做了 A 题错 N 题，薄弱点在 XX`。
 
 **AI 会自动完成的事项**：
 - 在学习目录（默认是当前工作区）创建 `pmp_progress.json`；
@@ -60,7 +60,7 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 ```
 
 2. 用 Qoder 打开一个**学习目录**（新建空文件夹也可以）作为工作区。
-3. 在对话中输入 `/pmp-learning` 调用技能，或直接说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13"。
+3. 在对话中输入 `/pmp-learning` 调用技能，或直接说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 <YYYY-MM-DD>"。
 4. AI 会在工作区自动创建 `pmp_progress.json` 和 `PMP_Study_Plan.md`，并在对话里输出 Day 1 内容。之后每天说"今日 PMP"即可。
 
 如果对话没有触发技能，重启会话或重新打开工作区后再试，或直接输入 `/pmp-learning`。默认在对话面板收到内容；Qoder 如提供定时任务功能，可以把 `SKILL.md` 里的通用 Prompt 配成每日定时任务，消息仍发到对话面板，或按需配置飞书推送。
@@ -71,13 +71,13 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 
 1. 把整个 `pmp_learning` 文件夹放进工作区（文件夹名任意，例如 `pmp-learning/`）。
 2. 打开学习目录。
-3. 在对话里说：`请先阅读 pmp-learning/SKILL.md，然后带我备考 PMP，考试日期是 2027-03-13`。
+3. 在对话里说：`请先阅读 pmp-learning/SKILL.md，然后带我备考 PMP，考试日期是 <YYYY-MM-DD>`。
 4. 平台支持常驻指令或项目规则时，把 `SKILL.md` 设为常驻指令，之后直接说"今日 PMP"。
 
 ### ChatGPT、Claude、Kimi 等对话式 AI
 
-1. 新建项目或对话，上传 `SKILL.md`、`references/pmp-knowledge-map.md`、`references/eco-2026.md`、`references/progress-schema.md`、`templates/study-plan-template.md`、`templates/progress-init-template.json`。
-2. 说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13"。
+1. 新建项目或对话，上传 `SKILL.md`、`references/exam-config.json`、`references/pmp-knowledge-map.md`、`references/eco-2026.md`、`references/progress-schema.md`、`templates/study-plan-template.md`、`templates/progress-init-template.json`。
+2. 说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 <YYYY-MM-DD>"；考试日期还没定就省略日期这一句。
 3. 平台不能写本地文件时，每期结束前对 AI 说"把更新后的 pmp_progress.json 完整输出给我"，复制保存，下次对话贴回或上传。
 
 ### Coze、Dify、飞书 Aily、QoderWork 等自动化平台
@@ -93,7 +93,9 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 - **考试内容齐全**：敏捷（Scrum/Kanban/Lean/XP/SAFe）、混合方法、2026 版 ECO 三大领域 26 项任务（人员 33% / 过程 41% / 业务环境 26%）、PMI 道德规范、必背公式、Mindset 10条
 - **智能节奏**：根据完成情况自动调整（补课、超前、考前模式）
 - **备考时间由你定**：以你主动提出的考试日期为准，未定日期时按常规路线推进；中途说"考试改到 X 日"，AI 会重算倒计时并按剩余天数重排未完成主题，不需要重新开始
-- **进度追踪**：自动维护进度文件，记录每日完成情况和做题统计
+- **进度追踪**：自动维护进度文件，把已推送、已学习、已作答和已掌握分开记录；推送内容只记为已推送，你回复"学完了"或做题后状态才会变更
+- **题目来源标注**：每道练习题标注来源（默认"AI 自编模拟题"）、ECO 领域与任务、难度和 Mindset 依据；不把自编题冒充实题，不承诺通过率
+- **考试口径统一**：考试参数集中存放在 `references/exam-config.json`（ECO 2026 权重、题量、时长、题型、方法分布），教程、模板和题目配比都引用同一份数据
 
 ## 文件结构
 
@@ -102,14 +104,19 @@ pmp_learning/
 ├── SKILL.md                          # Skill 核心指令（AI 读取此文件）
 ├── README.md                         # 本文件（人类阅读）
 ├── references/
-│   ├── progress-schema.md            # 进度文件 JSON Schema
+│   ├── exam-config.json              # 考试参数唯一来源（ECO 版本、权重、题量、时长、通过线口径）
+│   ├── progress-schema.md            # 进度文件 JSON Schema（v3，四层状态与题目来源）及旧版迁移规则
 │   ├── pmp-knowledge-map.md          # PMP 知识体系全景图（第八版 + ECO 2026 概要）
 │   ├── eco-2026.md                   # 2026 版考试内容大纲（ECO）：参数、26 项任务与驱动因素
-│   └── platform-setup.md             # 各平台安装、消息接收与飞书推送配置
-└── templates/
-    ├── progress-init-template.json   # 进度文件初始化模板
-    └── study-plan-template.md        # 学习计划模板（第八版默认路线）
+│   └── platform-setup.md             # 各平台安装、消息接收与 IM 推送代码
+├── templates/
+│   ├── progress-init-template.json   # 进度文件初始化模板（schema_version 3）
+│   └── study-plan-template.md        # 学习计划模板（第八版默认路线）
+└── scripts/
+    └── check_exam_config.py          # 维护用校验脚本：检查考试配置与文档数值是否一致
 ```
+
+维护者在修改考试参数后可运行 `python scripts/check_exam_config.py`，检查配置内部一致性和文档中的关键数值是否同步。
 
 ## 手动准备文件（可以跳过）
 
@@ -148,6 +155,15 @@ PMI《PMP® 考试内容大纲（ECO）— 2026 年》于 2026 年 7 月起生�
 **我的信息会被发送到外部吗？**
 学习内容和进度文件保存在本地学习目录；只有你主动配置的推送通道（如飞书机器人）会收到消息。不要把 Token、API Key 写进文件，使用环境变量配置。
 
+**AI 推送了内容，就算我学完了吗？**
+不算。推送后进度文件里只记为 `pushed`（已推送），主题进入 `pending_confirm`；你回复"学完了"后才会变成 `completed` 并计入已完成主题。同样，AI 生成了 15 道题不代表你做了 15 道题，只有你提交答案或报告"做了 A 题错 N 题"后才计入作答题数。
+
+**题目是 PMI 真题吗？**
+不是。练习题默认由 AI 根据教材和 ECO 任务编写，标注为"AI 自编模拟题"，并注明对应的 ECO 领域、任务、难度和 Mindset 依据；教材或 ECO 原文题、你提供的题、PMI 官方样题会按实际来源单独标注。AI 不会把自编题说成真题，也不会预测通过率或承诺保过。
+
+**旧版进度文件还能用吗？**
+能。旧版把"推送"自动记成了"完成"，升级后这些记录会被标记为待确认（`confirmation: legacy_auto`、`status: unknown`），你告诉 AI 已经学完的 Day 序号即可补录为已完成。
+
 ## 通用 Prompt 模板
 
 平台不支持加载 Skill 文件时，可用以下 Prompt 启动。
@@ -155,7 +171,7 @@ PMI《PMP® 考试内容大纲（ECO）— 2026 年》于 2026 年 7 月起生�
 新手一句话版（不需要提前准备任何文件）：
 
 ```
-你是我的 PMP 备考教练，基于 PMBOK 第8版教材和 PMI 2026 版考试内容大纲（ECO）带我每天学习。请先检查当前目录有没有 pmp_progress.json 和学习计划文件，没有就按 skill 里的模板自动创建；然后先问我考试日期（我暂时不提供就按常规模式开始，之后可随时修改），再输出 Day 1 的学习内容（知识要点、案例、10-15道练习题和解析），并在结尾给出"学完了 / 今天没学 / 做错了N题"三个回复选项。
+你是我的 PMP 备考教练，基于 PMBOK 第8版教材和 PMI 2026 版考试内容大纲（ECO）带我每天学习。请先检查当前目录有没有 pmp_progress.json 和学习计划文件，没有就按 skill 里的模板自动创建；然后先问我考试日期（我暂时不提供就按常规模式开始，之后可随时修改），再输出 Day 1 的学习内容（知识要点、案例、10-15道带来源标注的练习题和解析），并在结尾给出"学完了 / 今天没学 / 做了 A 题错 N 题"三个回复选项。
 ```
 
 标准版（按文件名和目录可直接替换）：
