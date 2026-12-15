@@ -2,7 +2,17 @@
 
 ## 文件命名
 
-推荐使用 `pmp_progress.json`，存放在学习计划同目录下。
+推荐使用 `pmp_progress.json`，存放在学习目录（与学习计划同目录）。文件不存在时，AI 复制 Skill 目录下的 `templates/progress-init-template.json` 自动创建。
+
+## 首次初始化规则
+
+| 字段 | 初始化方式 |
+|------|-----------|
+| `start_date` | 填当天日期（YYYY-MM-DD） |
+| `exam_date` | 用户给出则填，未给出留空字符串，后续用户提到时再补 |
+| `current_day` / `current_week` | 固定为 1 |
+| `next_topics` | 默认 `["考试认知与第八版全景"]`；用户自带学习计划时取其第一天主题 |
+| `progress.phase` | 固定为 1 |
 
 ## 完整 Schema
 
