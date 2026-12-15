@@ -58,7 +58,7 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 ### 2. 开始使用
 
 1. 用 Qoder 打开你的**学习目录**作为工作区；没有学习目录就新建一个空文件夹并打开。
-2. 在对话里输入 `/pmp-learning` 调用技能，或直接说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 2026-09-05"。
+2. 在对话里输入 `/pmp-learning` 调用技能，或直接说"我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13"。
 3. AI 会在工作区自动创建 `pmp_progress.json` 和 `PMP_Study_Plan.md`，并在对话里输出 Day 1 内容。
 4. 以后每天说"今日 PMP"；学完回复"学完了""今天没学""做错了 N 题"。
 
@@ -76,14 +76,14 @@ Copy-Item -Recurse -Force ".\pmp_learning" "$HOME\.qoder\skills\pmp-learning"
 
 1. 把整个 `pmp_learning` 文件夹复制到工作区（名称任意，例如 `pmp-learning/`）。
 2. 打开**学习目录**（Skill 文件夹的上一级目录）。
-3. 在对话里说：`请先阅读 pmp-learning/SKILL.md，然后带我备考 PMP，考试日期是 2026-09-05`。
+3. 在对话里说：`请先阅读 pmp-learning/SKILL.md，然后带我备考 PMP，考试日期是 2027-03-13`。
 4. 如果平台支持常驻指令或项目规则，把 `SKILL.md` 设为常驻指令，之后直接说"今日 PMP"即可。
 5. 学习内容在对话里收到；进度文件与学习计划生成在学习目录。
 
 ### 2. 对话式 AI（ChatGPT、Claude、Gemini、Kimi、豆包等）
 
-1. 新建项目或对话，上传以下文件作为项目文件或附件：`SKILL.md`、`references/pmp-knowledge-map.md`、`references/progress-schema.md`、`templates/study-plan-template.md`、`templates/progress-init-template.json`。
-2. 说：`我是 AI 新手，帮我开始 PMP 备考，考试日期是 2026-09-05`。
+1. 新建项目或对话，上传以下文件作为项目文件或附件：`SKILL.md`、`references/pmp-knowledge-map.md`、`references/eco-2026.md`、`references/progress-schema.md`、`templates/study-plan-template.md`、`templates/progress-init-template.json`。
+2. 说：`我是 AI 新手，帮我开始 PMP 备考，考试日期是 2027-03-13`。
 3. 平台不能直接写本地文件时，AI 会在对话中维护进度；每期结束前对 AI 说"把更新后的 pmp_progress.json 完整输出给我"，复制保存为本地文件 `pmp_progress.json`，下次对话上传或粘贴回来即可继续。
 4. 这类平台没有定时推送，每次说"今日 PMP"触发。
 
