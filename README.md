@@ -2,6 +2,14 @@
 
 PMP（项目管理专业人士）认证备考的每日学习助手。知识库已按《PMBOK® 指南（第八版）》（©2025 PMI）更新。这是一份通用的 AI Agent 指令文档，在 Qoder、WorkBuddy、Cursor、Claude Code、ChatGPT、Claude、Coze、Dify、飞书 Aily 等平台上都能用。
 
+## 想在网页上学习和答题？
+
+[下载 ZIP](https://github.com/bubbleteapot233/pmp_learning/archive/refs/heads/main.zip) → 解压 → 用桌面 Chrome 或 Edge 打开 `pilot/PMP.html`。首次选择「新建独立档案」，在私人文件夹创建 `My_PMP.json`。之后自动记录学习进度，换版本可选回同一文件。浏览器权限受限时支持手动备份。
+
+[网页内测版说明](pilot/README.md) · [学习范围和题库说明](pilot/AUDIT.md)
+
+网页通过复制粘贴和你的 AI 协作，提供四阶段计划、三题练习、复盘及 12 道内置原创题。需要能按要求输出 JSON 的 AI。网页档案与下方对话版的 `pmp_progress.json` 分开使用。只想用原版 Skill 可继续按下方说明安装。
+
 ## 先回答两个问题
 
 ### 1. 用户怎么收到学习内容？要配置飞书吗？

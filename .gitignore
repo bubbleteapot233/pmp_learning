@@ -20,3 +20,11 @@ node_modules/
 # Environment
 .env
 .env.local
+
+# Private study records
+My_PMP*.json
+pmp-backup-*.json
+pmp-recovery*.json
+pmp_progress.json
+PMP_Study_Plan.md
+Day[0-9]*_*.md
