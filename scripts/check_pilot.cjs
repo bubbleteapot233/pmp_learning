@@ -4,6 +4,11 @@ const path = require("node:path"), root = path.resolve(__dirname,"..","pilot");
 const page = fs.readFileSync(path.join(root,"PMP.html"),"utf8");
 const code = page.split("<script>")[1].split("</script>")[0];
 const skill = fs.readFileSync(path.join(root,"SKILL.md"),"utf8").split("# PMP 备考教练")[1].trim().replaceAll("\r\n","\n");
+const entry=fs.readFileSync(path.join(root,"..","SKILL.md"),"utf8").replaceAll("\r\n","\n");
+assert.equal(entry.split("## 网页生成协议\n")[1]?.trim(),skill,"root and pilot instructions differ");
+assert(entry.includes("My_PMP.json")&&entry.includes("pilot/PMP.html"));
+assert(!entry.includes("飞书")&&!entry.includes("10-15道"));
+assert(fs.existsSync(path.join(root,"..","references","chat-mode.md")));
 const store=new Map(), localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
 let remembered, permission="granted", disk="", allow=true, fail=false, clip="";
 const file={
